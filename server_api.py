@@ -392,11 +392,14 @@ def fetch_fresh_provisioning_profile_from_apple(bundle_id: str, app_name: str = 
             with open(tmp_dl_path, "wb") as stream:
                 stream.write(data)
             downloaded = True
-        except GsaError:
-            # No password-based login or 2FA requests are allowed in background jobs.
-            with open(os.path.join(BASE_DIR, ".apple_auth_required"), "w") as marker:
-                marker.write("Interactive Apple verification required.\n")
-            err_reason = "Apple login needs interactive verification; automatic login is paused."
+        except GsaError as exc:
+            if "http 503" in str(exc).lower():
+                err_reason = "Apple authentication service temporarily returned HTTP 503."
+            else:
+                # No password-based login or 2FA requests are allowed in background jobs.
+                with open(os.path.join(BASE_DIR, ".apple_auth_required"), "w") as marker:
+                    marker.write("Interactive Apple verification required.\n")
+                err_reason = "Apple login needs interactive verification; automatic login is paused."
         except DeveloperServicesError as exc:
             if exc.is_session_expired:
                 with open(os.path.join(BASE_DIR, ".apple_auth_required"), "w") as marker:

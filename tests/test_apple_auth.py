@@ -151,3 +151,15 @@ def test_refresh_app_token_persists_sk_and_cookie(
     assert refreshed["auth_token"] == "FRESH"
     assert captured["c"] == b"cookie-bytes"
     assert gsa._coerce_bytes(captured["sk"]) == b"\x01\x02\x03"
+
+
+def test_macos_os_token_normalized_for_gsa_and_remote_anisette() -> None:
+    from apple_portal import anisette_remote
+
+    raw = "<Mac15,7> <macOS;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    expected = "<Mac15,7> <Mac OS X;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    assert gsa._gsa_client_info(raw) == expected
+    identity = anisette_remote._parse_identity(
+        {"client_info": raw, "user_agent": "akd/1.0 CFNetwork/808.1.4"}
+    )
+    assert identity.client_info == expected

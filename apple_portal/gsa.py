@@ -72,6 +72,8 @@ _TIMEOUT = 30
 # Version does not matter; the substring ``com.apple.dt.Xcode`` is enough.
 _BLOCKED_GSA_CLIENT_TOKEN = re.compile(r"com\.apple\.dt\.Xcode/[^)\s>]+")
 _GSA_CLIENT_TOKEN = "com.apple.akd/1.0"
+_BLOCKED_GSA_OS_TOKEN = re.compile(r"<macOS;", re.IGNORECASE)
+_GSA_OS_TOKEN = "<Mac OS X;"
 
 #: How the SRP ``complete`` reply says a second factor is needed. Until 2026-10 that was
 #: ``Status.au`` (``trustedDeviceSecondaryAuth`` or ``secondaryAuth``). Apple now also pushes the
@@ -127,7 +129,8 @@ def _gsa_client_info(value: str) -> str:
     """
     if not value:
         return value
-    return _BLOCKED_GSA_CLIENT_TOKEN.sub(_GSA_CLIENT_TOKEN, value)
+    value = _BLOCKED_GSA_CLIENT_TOKEN.sub(_GSA_CLIENT_TOKEN, value)
+    return _BLOCKED_GSA_OS_TOKEN.sub(_GSA_OS_TOKEN, value)
 
 
 def _html_error_page(content: bytes) -> bool:
